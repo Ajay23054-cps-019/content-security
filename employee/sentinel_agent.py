@@ -28,11 +28,19 @@ from proxy_manager import (
 import json
 
 def _get_config():
+    cfg_path = os.path.join(SCRIPT_DIR, "agent_config.json")
     try:
-        with open("agent_config.json", "r") as f:
+        with open(cfg_path, "r", encoding="utf-8") as f:
             return json.load(f)
     except Exception:
-        return {"ADMIN_SERVER_URL": "", "AGENT_TOKEN": ""}
+        try:
+            import agent_config
+            return {
+                "ADMIN_SERVER_URL": getattr(agent_config, "ADMIN_SERVER_URL", ""),
+                "AGENT_TOKEN": getattr(agent_config, "AGENT_TOKEN", ""),
+            }
+        except Exception:
+            return {"ADMIN_SERVER_URL": "", "AGENT_TOKEN": ""}
 
 cfg = _get_config()
 ADMIN_SERVER_URL = cfg.get("ADMIN_SERVER_URL", "")

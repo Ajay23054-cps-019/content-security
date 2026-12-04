@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   <style>
-    /* ─────────────────────────── RESET & TOKENS ─────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
@@ -17,14 +16,11 @@
       --surface2:  #171923;
       --border:    #1e2230;
       --border2:   #252a3a;
-
       --text:      #e8eaf0;
       --text-muted:#7a8299;
       --text-dim:  #4a5168;
-
       --accent:    #6c63ff;
       --accent-glow: rgba(108,99,255,.25);
-
       --critical:  #ff4d6d;
       --high:      #ff8c42;
       --medium:    #ffd166;
@@ -32,14 +28,12 @@
       --allow:     #06d6a0;
       --warn:      #ffd166;
       --block:     #ff4d6d;
-
       --radius:    12px;
       --radius-sm: 8px;
       --shadow: 0 4px 24px rgba(0,0,0,.6);
     }
 
     html { scroll-behavior: smooth; }
-
     body {
       font-family: 'Inter', system-ui, sans-serif;
       background: var(--bg);
@@ -48,165 +42,138 @@
       overflow-x: hidden;
     }
 
-    /* ─────────────────────────── SCROLLBAR ─────────────────────────── */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: var(--bg); }
     ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
 
-    /* ─────────────────────────── TOP NAV ─────────────────────────── */
+    /* ── TOPBAR ── */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 32px;
-      height: 64px;
-      background: rgba(15,17,23,.85);
+      padding: 0 28px; height: 64px;
+      background: rgba(15,17,23,.88);
       backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 100;
+      gap: 16px;
     }
-
-    .brand {
-      display: flex; align-items: center; gap: 12px;
-      font-size: 20px; font-weight: 800; letter-spacing: -.5px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 800; letter-spacing: -.5px; }
     .brand-icon {
       width: 36px; height: 36px;
       background: linear-gradient(135deg, #6c63ff, #a78bfa);
       border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 18px;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
     }
-    .brand span { background: linear-gradient(135deg,#a78bfa,#6c63ff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .brand span { background: linear-gradient(135deg,#a78bfa,#6c63ff); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
 
-    .nav-status {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 13px; color: var(--text-muted);
+    .nav-tabs { display: flex; gap: 6px; }
+    .nav-tab {
+      background: transparent; border: 1px solid transparent; color: var(--text-muted);
+      padding: 7px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all .15s;
     }
-    .status-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--allow);
-      animation: pulse 2s infinite;
+    .nav-tab:hover { color: var(--text); background: var(--surface2); }
+    .nav-tab.active { color: #fff; background: var(--accent-glow); border-color: rgba(108,99,255,.45); }
+
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .live-badge {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+      padding: 5px 10px; border-radius: 20px; border: 1px solid var(--border2);
+      color: var(--allow); background: rgba(6,214,160,.08);
     }
-    @keyframes pulse {
-      0%,100% { box-shadow: 0 0 0 0 rgba(6,214,160,.4); }
-      50%      { box-shadow: 0 0 0 6px rgba(6,214,160,0); }
-    }
+    .live-badge.demo { color: var(--warn); background: rgba(255,209,102,.08); border-color: rgba(255,209,102,.3); }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 
-    .nav-actions { display: flex; gap: 10px; }
+    .container { max-width: 1440px; margin: 0 auto; padding: 24px 28px; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
 
-    /* ─────────────────────────── LAYOUT ─────────────────────────── */
-    .container { max-width: 1440px; margin: 0 auto; padding: 28px 32px; }
-
-    /* ─────────────────────────── STAT CARDS ─────────────────────────── */
+    /* ── STATS ── */
     .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 28px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px; margin-bottom: 24px;
     }
-
     .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px 24px;
-      position: relative;
-      overflow: hidden;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px 22px; position: relative; overflow: hidden;
       transition: border-color .2s, transform .2s;
     }
     .stat-card::before {
-      content: '';
-      position: absolute; inset: 0;
+      content: ''; position: absolute; inset: 0;
       background: linear-gradient(135deg, var(--card-color, var(--accent)) 0%, transparent 60%);
-      opacity: .06;
-      pointer-events: none;
+      opacity: .07; pointer-events: none;
     }
     .stat-card:hover { transform: translateY(-2px); border-color: var(--border2); }
+    .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); margin-bottom: 10px; }
+    .stat-value { font-size: 34px; font-weight: 800; line-height: 1; }
+    .stat-icon { position: absolute; right: 18px; top: 18px; font-size: 26px; opacity: .15; }
+    .stat-card.blocked { --card-color: var(--block); } .stat-card.blocked .stat-value { color: var(--block); }
+    .stat-card.warned  { --card-color: var(--warn); }  .stat-card.warned .stat-value  { color: var(--warn); }
+    .stat-card.allowed { --card-color: var(--allow); } .stat-card.allowed .stat-value { color: var(--allow); }
+    .stat-card.total   { --card-color: var(--accent); }.stat-card.total .stat-value   { color: var(--accent); }
 
-    .stat-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); margin-bottom: 12px; }
-    .stat-value { font-size: 36px; font-weight: 800; line-height: 1; }
-    .stat-icon { position: absolute; right: 20px; top: 20px; font-size: 28px; opacity: .15; }
+    /* ── MAIN GRID ── */
+    .main-grid { display: grid; grid-template-columns: 1fr 430px; gap: 20px; }
+    @media (max-width: 1120px) { .main-grid { grid-template-columns: 1fr; } }
 
-    .stat-card.blocked  { --card-color: var(--block); }
-    .stat-card.blocked .stat-value { color: var(--block); }
-    .stat-card.warned   { --card-color: var(--warn); }
-    .stat-card.warned .stat-value { color: var(--warn); }
-    .stat-card.allowed  { --card-color: var(--allow); }
-    .stat-card.allowed .stat-value { color: var(--allow); }
-    .stat-card.total    { --card-color: var(--accent); }
-    .stat-card.total .stat-value { color: var(--accent); }
-
-    /* ─────────────────────────── TWO-COLUMN LAYOUT ─────────────────────────── */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1fr 420px;
-      gap: 20px;
-    }
-
-    @media (max-width: 1100px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
-
-    /* ─────────────────────────── PANEL ─────────────────────────── */
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
     .panel-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 18px 24px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface2);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 16px 22px; border-bottom: 1px solid var(--border); background: var(--surface2);
     }
-    .panel-title {
-      font-size: 14px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted);
-    }
-    .panel-actions { display: flex; gap: 8px; }
+    .panel-title { font-size: 13px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-muted); }
+    .panel-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    /* ─────────────────────────── ALERTS TABLE ─────────────────────────── */
-    .alerts-scroll { max-height: 540px; overflow-y: auto; }
-
-    .alert-row {
-      display: grid;
-      grid-template-columns: 90px 1fr 1fr 100px 80px;
-      gap: 12px;
-      align-items: center;
-      padding: 14px 24px;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      transition: background .15s;
-      animation: slideIn .3s ease-out;
+    /* ── FILTERS ── */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 22px;
+      border-bottom: 1px solid var(--border); background: rgba(23,25,35,.45);
     }
-    @keyframes slideIn {
-      from { opacity:0; transform: translateY(-8px); }
-      to   { opacity:1; transform: translateY(0); }
+    .filter-input, .filter-select {
+      background: var(--bg); border: 1px solid var(--border2); color: var(--text);
+      border-radius: var(--radius-sm); padding: 7px 11px; font-size: 12px; outline: none;
     }
-    .alert-row:hover { background: rgba(255,255,255,.02); }
-    .alert-row:last-child { border-bottom: none; }
+    .filter-input { flex: 1; min-width: 160px; }
+    .filter-input:focus, .filter-select:focus { border-color: var(--accent); }
 
+    .severity-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      padding: 12px 22px; border-bottom: 1px solid var(--border);
+    }
+    .sev-item { text-align: center; }
+    .sev-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+    .sev-count { font-size: 18px; font-weight: 800; }
+    .sev-item.crit .sev-label, .sev-item.crit .sev-count { color: var(--critical); }
+    .sev-item.high .sev-label, .sev-item.high .sev-count { color: var(--high); }
+    .sev-item.med  .sev-label, .sev-item.med  .sev-count { color: var(--medium); }
+    .sev-item.lo   .sev-label, .sev-item.lo   .sev-count { color: var(--low); }
+
+    /* ── ALERTS TABLE ── */
+    .alerts-scroll { max-height: 520px; overflow-y: auto; }
+    .alert-header-row, .alert-row {
+      display: grid; grid-template-columns: 80px 1fr 1fr 120px 80px;
+      gap: 12px; align-items: center; padding: 12px 22px;
+    }
     .alert-header-row {
-      display: grid;
-      grid-template-columns: 90px 1fr 1fr 100px 80px;
-      gap: 12px;
-      padding: 10px 24px;
-      font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: .08em; color: var(--text-dim);
-      border-bottom: 1px solid var(--border);
-      background: var(--surface2);
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+      color: var(--text-dim); border-bottom: 1px solid var(--border); background: var(--surface2);
     }
-
+    .alert-row {
+      border-bottom: 1px solid var(--border); font-size: 13px; cursor: pointer;
+      transition: background .15s; animation: slideIn .25s ease-out;
+    }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    .alert-row:hover { background: rgba(108,99,255,.06); }
+    .alert-row:last-child { border-bottom: none; }
     .alert-time { font-family: 'JetBrains Mono', monospace; color: var(--text-muted); font-size: 11px; }
-    .alert-source { font-weight: 500; }
+    .alert-source { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .alert-dest { color: var(--text-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .alert-detections { display: flex; flex-wrap: wrap; gap: 4px; }
 
-    /* ─────────────────────────── BADGE ─────────────────────────── */
     .badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 3px 8px; border-radius: 20px;
-      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+      display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 20px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
     }
     .badge.CRITICAL { background: rgba(255,77,109,.15); color: var(--critical); border: 1px solid rgba(255,77,109,.3); }
     .badge.HIGH     { background: rgba(255,140,66,.15); color: var(--high);     border: 1px solid rgba(255,140,66,.3); }
@@ -214,349 +181,368 @@
     .badge.LOW      { background: rgba(6,214,160,.15); color: var(--low);       border: 1px solid rgba(6,214,160,.3); }
     .badge.NONE     { background: rgba(122,130,153,.1); color: var(--text-muted); border: 1px solid rgba(122,130,153,.2); }
 
-    .action-badge {
-      padding: 4px 10px; border-radius: 20px;
-      font-size: 11px; font-weight: 800; letter-spacing: .08em;
-    }
-    .action-badge.BLOCK  { background: rgba(255,77,109,.18); color: var(--block);  border: 1px solid rgba(255,77,109,.35); }
-    .action-badge.WARN   { background: rgba(255,209,102,.18); color: var(--warn); border: 1px solid rgba(255,209,102,.35); }
-    .action-badge.ALLOW  { background: rgba(6,214,160,.12); color: var(--allow);   border: 1px solid rgba(6,214,160,.25); }
+    .action-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: .06em; }
+    .action-badge.BLOCK { background: rgba(255,77,109,.18); color: var(--block); border: 1px solid rgba(255,77,109,.35); }
+    .action-badge.WARN  { background: rgba(255,209,102,.18); color: var(--warn); border: 1px solid rgba(255,209,102,.35); }
+    .action-badge.ALLOW { background: rgba(6,214,160,.12); color: var(--allow); border: 1px solid rgba(6,214,160,.25); }
 
-    /* ─────────────────────────── SIMULATOR ─────────────────────────── */
-    .simulator-panel { display: flex; flex-direction: column; height: 100%; }
-
-    .sim-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
-
+    /* ── SIMULATOR ── */
+    .sim-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
     .form-group label {
-      display: block; font-size: 12px; font-weight: 600;
-      text-transform: uppercase; letter-spacing: .06em;
-      color: var(--text-muted); margin-bottom: 8px;
+      display: block; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--text-muted); margin-bottom: 6px;
     }
-
     .form-input, .form-textarea, .form-select {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border2);
-      color: var(--text);
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
-      font-size: 13px;
-      font-family: inherit;
-      transition: border-color .2s, box-shadow .2s;
-      outline: none;
+      width: 100%; background: var(--bg); border: 1px solid var(--border2); color: var(--text);
+      border-radius: var(--radius-sm); padding: 10px 13px; font-size: 13px; font-family: inherit; outline: none;
     }
-    .form-input:focus, .form-textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
-    }
-    .form-textarea {
-      resize: vertical; min-height: 120px;
-      font-family: 'JetBrains Mono', monospace; font-size: 12px;
-      line-height: 1.6;
-    }
+    .form-input:focus, .form-textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .form-textarea { resize: vertical; min-height: 110px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.55; }
 
-    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; }
     .preset-btn {
-      background: var(--surface2);
-      border: 1px solid var(--border2);
-      color: var(--text-muted);
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 11px; font-weight: 600; cursor: pointer;
-      transition: all .15s;
+      background: var(--surface2); border: 1px solid var(--border2); color: var(--text-muted);
+      padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all .15s;
     }
     .preset-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
 
-    /* ─────────────────────────── RESULT BOX ─────────────────────────── */
-    .result-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 16px;
-      animation: fadeIn .3s ease;
-    }
-    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
-
-    .result-action {
-      font-size: 22px; font-weight: 800; margin-bottom: 6px;
-    }
+    .result-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 15px; }
+    .result-action { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
     .result-action.BLOCK { color: var(--block); }
     .result-action.WARN  { color: var(--warn); }
     .result-action.ALLOW { color: var(--allow); }
-
-    .result-reason { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
-
+    .result-reason { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; }
     .result-detections { display: flex; flex-direction: column; gap: 8px; }
-    .result-detection-item {
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px 12px;
-    }
-    .result-detection-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .result-detection-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 9px 11px; }
+    .result-detection-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
     .result-detection-name { font-size: 12px; font-weight: 600; }
-    .result-detection-value { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+    .result-detection-value { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); word-break: break-all; }
 
-    /* ─────────────────────────── BUTTONS ─────────────────────────── */
+    .sanitized-box {
+      margin-top: 12px; padding: 10px; border-radius: 6px; background: var(--surface2); border: 1px dashed var(--border2);
+    }
+    .sanitized-pre {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--allow);
+      white-space: pre-wrap; word-break: break-all; margin-top: 6px;
+    }
+
+    /* ── BUTTONS ── */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 9px 18px;
-      border-radius: var(--radius-sm);
-      font-size: 13px; font-weight: 600;
-      cursor: pointer; border: none; outline: none;
-      transition: all .2s;
+      padding: 8px 14px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600;
+      cursor: pointer; border: none; outline: none; transition: all .15s;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #6c63ff, #a78bfa);
-      color: #fff;
-      box-shadow: 0 4px 16px rgba(108,99,255,.4);
-    }
-    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,99,255,.5); }
-    .btn-primary:active { transform: translateY(0); }
-
+    .btn-primary { background: linear-gradient(135deg, #6c63ff, #a78bfa); color: #fff; box-shadow: 0 4px 16px rgba(108,99,255,.35); }
+    .btn-primary:hover { transform: translateY(-1px); }
     .btn-danger { background: rgba(255,77,109,.15); color: var(--block); border: 1px solid rgba(255,77,109,.3); }
     .btn-danger:hover { background: rgba(255,77,109,.25); }
-
-    .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
-    .btn-ghost:hover { border-color: var(--border2); color: var(--text); }
-
+    .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border2); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
     .btn:disabled { opacity: .5; cursor: not-allowed; }
 
-    /* ─────────────────────────── LIVE INDICATOR ─────────────────────────── */
-    .live-badge {
-      display: flex; align-items: center; gap: 6px;
-      font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: .08em; color: var(--allow);
+    /* ── POLICY & AGENTS VIEWS ── */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .rule-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
     }
-    .live-dot {
-      width: 6px; height: 6px; border-radius: 50%; background: var(--allow);
-      animation: pulse 1.5s infinite;
-    }
+    .rule-card:last-child { border-bottom: none; }
+    .rule-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .rule-desc { font-size: 12px; color: var(--text-muted); }
+    .rule-controls { display: flex; align-items: center; gap: 10px; }
 
-    /* ─────────────────────────── EMPTY STATE ─────────────────────────── */
-    .empty-state {
-      display: flex; flex-direction: column; align-items: center;
-      padding: 60px 24px; color: var(--text-dim); gap: 12px; text-align: center;
+    .agent-card {
+      background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
     }
-    .empty-state-icon { font-size: 48px; opacity: .4; }
-    .empty-state-title { font-size: 16px; font-weight: 600; color: var(--text-muted); }
-    .empty-state-sub { font-size: 13px; }
+    .agent-top { display: flex; justify-content: space-between; align-items: center; }
+    .agent-name { font-size: 15px; font-weight: 700; }
+    .apps-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .app-chip { background: var(--bg); border: 1px solid var(--border2); padding: 3px 8px; border-radius: 6px; font-size: 11px; color: var(--text-muted); }
 
-    /* ─────────────────────────── TOAST ─────────────────────────── */
+    /* ── MODAL ── */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.72); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius);
+      max-width: 620px; width: 100%; max-height: 85vh; overflow-y: auto; box-shadow: var(--shadow);
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 22px; border-bottom: 1px solid var(--border); background: var(--surface2);
+    }
+    .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .kv-grid { display: grid; grid-template-columns: 120px 1fr; gap: 8px; font-size: 13px; }
+    .kv-k { color: var(--text-muted); font-weight: 600; }
+    .kv-v { font-family: 'JetBrains Mono', monospace; font-size: 12px; word-break: break-all; }
+
+    .empty-state { display: flex; flex-direction: column; align-items: center; padding: 52px 24px; color: var(--text-dim); gap: 10px; text-align: center; }
+    .empty-state-icon { font-size: 42px; opacity: .45; }
+    .empty-state-title { font-size: 15px; font-weight: 600; color: var(--text-muted); }
+
     #toast {
-      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
-      background: var(--surface2); border: 1px solid var(--border2);
-      color: var(--text); padding: 12px 24px;
-      border-radius: 40px; font-size: 13px; font-weight: 500;
-      box-shadow: var(--shadow);
-      opacity: 0; pointer-events: none;
-      transition: opacity .3s;
-      z-index: 999;
+      position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+      background: var(--surface2); border: 1px solid var(--border2); color: var(--text);
+      padding: 11px 22px; border-radius: 40px; font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 999;
     }
-    #toast.show { opacity: 1; pointer-events: auto; }
-
-    /* ─────────────────────────── SEVERITY LEGEND ─────────────────────────── */
-    .severity-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      padding: 14px 24px;
-      border-bottom: 1px solid var(--border);
-    }
-    .sev-item { text-align: center; }
-    .sev-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
-    .sev-count { font-size: 20px; font-weight: 800; }
-    .sev-item.crit .sev-label, .sev-item.crit .sev-count { color: var(--critical); }
-    .sev-item.high .sev-label, .sev-item.high .sev-count { color: var(--high); }
-    .sev-item.med  .sev-label, .sev-item.med  .sev-count { color: var(--medium); }
-    .sev-item.lo   .sev-label, .sev-item.lo   .sev-count { color: var(--low); }
+    #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
 
-<!-- ─── TOP BAR ─── -->
 <nav class="topbar">
   <div class="brand">
     <div class="brand-icon">🛡️</div>
     <span>SentinelGate</span>
   </div>
-  <div class="nav-status">
-    <div class="status-dot"></div>
-    DLP Engine Active
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('monitor', this)">📊 Monitor & Simulator</button>
+    <button class="nav-tab" onclick="switchTab('policy', this)">⚙️ Policy & Allowlist</button>
+    <button class="nav-tab" onclick="switchTab('agents', this)">💻 Fleet Agents</button>
   </div>
-  <div class="nav-actions">
-    <div class="live-badge"><span class="live-dot"></span> Live</div>
+  <div class="nav-right">
+    <div class="live-badge" id="modeBadge"><span class="live-dot"></span> <span id="modeText">Connecting...</span></div>
   </div>
 </nav>
 
-<!-- ─── MAIN ─── -->
 <div class="container">
 
-  <!-- STAT CARDS -->
-  <div class="stats-grid" id="statsGrid">
-    <div class="stat-card total">
-      <div class="stat-icon">📊</div>
-      <div class="stat-label">Total Scanned</div>
-      <div class="stat-value" id="statTotal">—</div>
+  <!-- ═══ TAB 1: MONITOR & SIMULATOR ═══ -->
+  <div id="tab-monitor" class="tab-view active">
+    <div class="stats-grid">
+      <div class="stat-card total">
+        <div class="stat-icon">📊</div>
+        <div class="stat-label">Total Scanned</div>
+        <div class="stat-value" id="statTotal">—</div>
+      </div>
+      <div class="stat-card blocked">
+        <div class="stat-icon">🚫</div>
+        <div class="stat-label">Blocked</div>
+        <div class="stat-value" id="statBlocked">—</div>
+      </div>
+      <div class="stat-card warned">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-label">Warned</div>
+        <div class="stat-value" id="statWarned">—</div>
+      </div>
+      <div class="stat-card allowed">
+        <div class="stat-icon">✅</div>
+        <div class="stat-label">Allowed</div>
+        <div class="stat-value" id="statAllowed">—</div>
+      </div>
     </div>
-    <div class="stat-card blocked">
-      <div class="stat-icon">🚫</div>
-      <div class="stat-label">Blocked</div>
-      <div class="stat-value" id="statBlocked">—</div>
-    </div>
-    <div class="stat-card warned">
-      <div class="stat-icon">⚠️</div>
-      <div class="stat-label">Warned</div>
-      <div class="stat-value" id="statWarned">—</div>
-    </div>
-    <div class="stat-card allowed">
-      <div class="stat-icon">✅</div>
-      <div class="stat-label">Allowed</div>
-      <div class="stat-value" id="statAllowed">—</div>
+
+    <div class="main-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">🔍 Alert Log (Click any row for details)</span>
+          <div class="panel-actions">
+            <button class="btn btn-ghost" onclick="exportAlerts('csv')">⬇ CSV</button>
+            <button class="btn btn-ghost" onclick="exportAlerts('json')">⬇ JSON</button>
+            <button class="btn btn-ghost" onclick="loadAlerts()">↻ Refresh</button>
+            <button class="btn btn-danger" onclick="clearAlerts()">🗑 Clear</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input class="filter-input" id="filterQuery" type="text" placeholder="Search source, destination, or data type..." oninput="applyFilters()" />
+          <select class="filter-select" id="filterAction" onchange="applyFilters()">
+            <option value="">All Actions</option>
+            <option value="BLOCK">BLOCK</option>
+            <option value="WARN">WARN</option>
+            <option value="ALLOW">ALLOW</option>
+          </select>
+          <select class="filter-select" id="filterSeverity" onchange="applyFilters()">
+            <option value="">All Severities</option>
+            <option value="CRITICAL">CRITICAL</option>
+            <option value="HIGH">HIGH</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="LOW">LOW</option>
+          </select>
+        </div>
+
+        <div class="severity-bar">
+          <div class="sev-item crit"><div class="sev-label">Critical</div><div class="sev-count" id="sevCrit">0</div></div>
+          <div class="sev-item high"><div class="sev-label">High</div><div class="sev-count" id="sevHigh">0</div></div>
+          <div class="sev-item med"><div class="sev-label">Medium</div><div class="sev-count" id="sevMed">0</div></div>
+          <div class="sev-item lo"><div class="sev-label">Low</div><div class="sev-count" id="sevLow">0</div></div>
+        </div>
+
+        <div class="alert-header-row">
+          <span>Time</span>
+          <span>Source App</span>
+          <span>Destination</span>
+          <span>Detections</span>
+          <span>Action</span>
+        </div>
+
+        <div class="alerts-scroll" id="alertList">
+          <div class="empty-state">
+            <div class="empty-state-icon">🛡️</div>
+            <div class="empty-state-title">No alerts yet</div>
+            <div class="empty-state-sub">Use the simulator to test the DLP pipeline</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">⚡ DLP Simulator & Sanitizer</span>
+        </div>
+        <div class="sim-body">
+          <div class="form-group">
+            <label>Quick Presets</label>
+            <div class="presets">
+              <button class="preset-btn" onclick="loadPreset('apikey')">🔑 OpenAI Key</button>
+              <button class="preset-btn" onclick="loadPreset('password')">🔒 Password</button>
+              <button class="preset-btn" onclick="loadPreset('creditcard')">💳 Credit Card</button>
+              <button class="preset-btn" onclick="loadPreset('jwt')">🪙 JWT</button>
+              <button class="preset-btn" onclick="loadPreset('github')">🐙 GitHub</button>
+              <button class="preset-btn" onclick="loadPreset('aws')">☁️ AWS</button>
+              <button class="preset-btn" onclick="loadPreset('db')">🗄️ DB URI</button>
+              <button class="preset-btn" onclick="loadPreset('safe')">✅ Safe Text</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Payload (Outgoing Data)</label>
+            <textarea class="form-textarea" id="simPayload" placeholder="Paste or type outgoing data payload here..."></textarea>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="form-group">
+              <label>Source Application</label>
+              <input class="form-input" id="simSource" type="text" value="TestApp" />
+            </div>
+            <div class="form-group">
+              <label>Destination Host</label>
+              <input class="form-input" id="simDest" type="text" value="api.external.com" />
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="scanBtn" onclick="runScan()" style="width:100%;">
+            🛡️ Scan & Evaluate Payload
+          </button>
+
+          <div id="simResult" style="display:none;"></div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- TWO-COL -->
-  <div class="main-grid">
+  <!-- ═══ TAB 2: POLICY & ALLOWLIST ═══ -->
+  <div id="tab-policy" class="tab-view">
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">📜 Active DLP Policy Rules</span>
+        </div>
+        <div id="policyRulesList"></div>
+      </div>
 
-    <!-- ALERT LOG -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">✅ Trusted Destination Allowlist</span>
+          <button class="btn btn-primary" onclick="saveAllowlist()">Save Allowlist</button>
+        </div>
+        <div class="sim-body">
+          <p style="font-size:12px;color:var(--text-muted);line-height:1.5;">
+            Traffic sent to allowlisted domains (one per line) will bypass blocking and be logged as <strong>ALLOW</strong>.
+          </p>
+          <textarea class="form-textarea" id="allowlistInput" style="min-height:180px;" placeholder="localhost&#10;127.0.0.1&#10;internal.company.com"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB 3: FLEET AGENTS ═══ -->
+  <div id="tab-agents" class="tab-view">
     <div class="panel">
       <div class="panel-header">
-        <span class="panel-title">🔍 Alert Log</span>
-        <div class="panel-actions">
-          <button class="btn btn-ghost" id="refreshBtn" onclick="loadAlerts()">↻ Refresh</button>
-          <button class="btn btn-danger" id="clearBtn" onclick="clearAlerts()">🗑 Clear</button>
-        </div>
+        <span class="panel-title">💻 Connected Endpoint Agents</span>
+        <button class="btn btn-ghost" onclick="loadAgents()">↻ Refresh Fleet</button>
       </div>
-
-      <!-- Severity breakdown -->
-      <div class="severity-bar">
-        <div class="sev-item crit"><div class="sev-label">Critical</div><div class="sev-count" id="sevCrit">0</div></div>
-        <div class="sev-item high"><div class="sev-label">High</div><div class="sev-count" id="sevHigh">0</div></div>
-        <div class="sev-item med"><div class="sev-label">Medium</div><div class="sev-count" id="sevMed">0</div></div>
-        <div class="sev-item lo"><div class="sev-label">Low</div><div class="sev-count" id="sevLow">0</div></div>
-      </div>
-
-      <div class="alert-header-row">
-        <span>Time</span>
-        <span>Source App</span>
-        <span>Destination</span>
-        <span>Detections</span>
-        <span>Action</span>
-      </div>
-
-      <div class="alerts-scroll" id="alertList">
-        <div class="empty-state">
-          <div class="empty-state-icon">🛡️</div>
-          <div class="empty-state-title">No alerts yet</div>
-          <div class="empty-state-sub">Use the simulator to test the DLP pipeline</div>
-        </div>
-      </div>
+      <div id="agentsGrid" style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;"></div>
     </div>
+  </div>
 
-    <!-- SIMULATOR -->
-    <div class="panel simulator-panel">
-      <div class="panel-header">
-        <span class="panel-title">⚡ DLP Simulator</span>
-      </div>
-      <div class="sim-body">
+</div>
 
-        <div class="form-group">
-          <label>Quick Presets</label>
-          <div class="presets">
-            <button class="preset-btn" onclick="loadPreset('apikey')">🔑 API Key</button>
-            <button class="preset-btn" onclick="loadPreset('password')">🔒 Password</button>
-            <button class="preset-btn" onclick="loadPreset('creditcard')">💳 Credit Card</button>
-            <button class="preset-btn" onclick="loadPreset('jwt')">🪙 JWT</button>
-            <button class="preset-btn" onclick="loadPreset('github')">🐙 GitHub Token</button>
-            <button class="preset-btn" onclick="loadPreset('aws')">☁️ AWS Keys</button>
-            <button class="preset-btn" onclick="loadPreset('safe')">✅ Safe Text</button>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label>Payload (Outgoing Data)</label>
-          <textarea class="form-textarea" id="simPayload" placeholder="Paste or type the outgoing data payload here..."></textarea>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div class="form-group">
-            <label>Source Application</label>
-            <input class="form-input" id="simSource" type="text" placeholder="e.g. ChatApp" value="TestApp" />
-          </div>
-          <div class="form-group">
-            <label>Destination Host</label>
-            <input class="form-input" id="simDest" type="text" placeholder="e.g. api.openai.com" value="api.external.com" />
-          </div>
-        </div>
-
-        <button class="btn btn-primary" id="scanBtn" onclick="runScan()" style="width:100%;">
-          🛡️ Scan Payload
-        </button>
-
-        <div id="simResult" style="display:none;"></div>
-      </div>
+<!-- ═══ ALERT DETAIL MODAL ═══ -->
+<div class="modal-backdrop" id="detailModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span class="panel-title">🔎 Alert Inspection</span>
+      <button class="btn btn-ghost" onclick="closeModal()">✕ Close</button>
     </div>
-
+    <div class="modal-body" id="detailBody"></div>
   </div>
 </div>
 
 <div id="toast"></div>
 
 <script>
-/* ─── PRESETS ─── */
+let isDemoMode = false;
+let allAlerts = [];
+let demoPolicies = [
+  { id: 'crit_secrets', name: 'Block critical secrets', severity_match: ['CRITICAL'], action: 'BLOCK', enabled: true, description: 'Block API keys, database URIs, private keys, or tokens.' },
+  { id: 'high_data', name: 'Block high-severity data', severity_match: ['HIGH'], action: 'BLOCK', enabled: true, description: 'Block credit cards, SSNs, JWTs, Bearer tokens, and passwords.' },
+  { id: 'med_data', name: 'Warn on medium-severity data', severity_match: ['MEDIUM'], action: 'WARN', enabled: true, description: 'Warn when emails or phone numbers are detected.' },
+  { id: 'low_data', name: 'Log low-severity data', severity_match: ['LOW'], action: 'WARN', enabled: true, description: 'Log internal IP addresses.' }
+];
+let demoAllowlist = ['localhost', '127.0.0.1'];
+let demoAgents = [
+  { machine_name: 'ENG-LAPTOP-04', sender_ip: '10.24.8.19', online: true, last_seen: new Date().toISOString(), apps: ['Google Chrome', 'Slack', 'VS Code', 'Postman'] },
+  { machine_name: 'FIN-WORKSTATION-02', sender_ip: '10.24.12.7', online: false, last_seen: new Date(Date.now() - 420000).toISOString(), apps: ['Microsoft Edge', 'Excel'] }
+];
+
 const PRESETS = {
   apikey: {
-    source: "SlackBot",
-    dest: "api.openai.com",
-    payload: `Sending request to OpenAI:
-Content-Type: application/json
-Authorization: Bearer sk-abc123EXAMPLEKEY456def789ghi012jkl345mno678
-
-{"model":"gpt-4","messages":[{"role":"user","content":"Hello"}]}`
+    source: "SlackBot", dest: "api.openai.com",
+    payload: `Authorization: Bearer sk-abc123EXAMPLEKEY456def789ghi012jkl345mno678\n{"model":"gpt-4","messages":[{"role":"user","content":"Hello"}]}`
   },
   password: {
-    source: "LoginService",
-    dest: "auth.example.com",
-    payload: `POST /login HTTP/1.1
-Host: auth.example.com
-Content-Type: application/x-www-form-urlencoded
-
-username=ajay@company.com&password=MySuperSecretPass123!`
+    source: "LoginService", dest: "auth.example.com",
+    payload: `POST /login HTTP/1.1\nHost: auth.example.com\n\nusername=ajay@company.com&password=MySuperSecretPass123!`
   },
   creditcard: {
-    source: "PaymentModule",
-    dest: "payments.stripe.com",
-    payload: `Processing payment for order #8821:
-Name: John Doe
-Card: 4532015112830366
-CVV: 742
-Expiry: 09/27`
+    source: "PaymentModule", dest: "payments.stripe.com",
+    payload: `Order #8821\nCard: 4532015112830366\nCVV: 742\nExpiry: 09/27`
   },
   jwt: {
-    source: "MobileApp",
-    dest: "api.backend.com",
-    payload: `Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`
+    source: "MobileApp", dest: "api.backend.com",
+    payload: `Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c`
   },
   github: {
-    source: "CIRunner",
-    dest: "github.com",
-    payload: `GITHUB_TOKEN=ghp_abcDEF1234567890abcDEF1234567890abcDEF
-git push origin main`
+    source: "CIRunner", dest: "github.com",
+    payload: `GITHUB_TOKEN=ghp_abcDEF1234567890abcDEF1234567890abcDEF\ngit push origin main`
   },
   aws: {
-    source: "DeployScript",
-    dest: "s3.amazonaws.com",
-    payload: `AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
-AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
-aws s3 cp local_file.txt s3://company-bucket/`
+    source: "DeployScript", dest: "s3.amazonaws.com",
+    payload: `AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE\nAWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY`
+  },
+  db: {
+    source: "AnalyticsCLI", dest: "pastebin.com",
+    payload: `DATABASE_URL=postgres://admin:SuperSecret99@prod-db.internal:5432/customers`
   },
   safe: {
-    source: "NewsReader",
-    dest: "feeds.bbc.com",
+    source: "NewsReader", dest: "feeds.bbc.com",
     payload: "GET /news/technology HTTP/1.1\nHost: feeds.bbc.com\nAccept: application/json"
   }
 };
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  btn.classList.add('active');
+  if (tabId === 'policy') loadPolicy();
+  if (tabId === 'agents') loadAgents();
+}
 
 function loadPreset(name) {
   const p = PRESETS[name];
@@ -567,92 +553,228 @@ function loadPreset(name) {
   document.getElementById('simResult').style.display = 'none';
 }
 
-/* ─── SCAN ─── */
+/* ── CLIENT-SIDE DEMO ENGINE (FALLBACK WHEN BACKEND IS OFFLINE) ── */
+function luhnValid(num) {
+  const digits = num.replace(/\D/g, '').split('').map(Number);
+  if (digits.length < 13 || digits.length > 19) return false;
+  let sum = 0;
+  for (let i = 0; i < digits.length; i++) {
+    let d = digits[digits.length - 1 - i];
+    if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
+    sum += d;
+  }
+  return sum % 10 === 0;
+}
+
+function clientScan(payload, dest) {
+  const rules = [
+    { name: 'OpenAI API Key', re: /sk-(?:proj-)?[A-Za-z0-9_\-]{20,}/g, sev: 'CRITICAL', desc: 'OpenAI API key detected' },
+    { name: 'Anthropic API Key', re: /sk-ant-[A-Za-z0-9_\-]{20,}/g, sev: 'CRITICAL', desc: 'Anthropic API key detected' },
+    { name: 'AWS Access Key', re: /AKIA[0-9A-Z]{16}/g, sev: 'CRITICAL', desc: 'AWS Access Key ID detected' },
+    { name: 'GitHub Token', re: /gh[pousr]_[A-Za-z0-9_]{36,}/g, sev: 'CRITICAL', desc: 'GitHub token detected' },
+    { name: 'Database Connection String', re: /(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis):\/\/[^:\s]+:[^@\s]+@[^\s"']+/g, sev: 'CRITICAL', desc: 'Database URI with credentials' },
+    { name: 'Private Key (PEM)', re: /-----BEGIN (?:RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----/g, sev: 'CRITICAL', desc: 'PEM private key detected' },
+    { name: 'Password in Payload', re: /(?:password|passwd|pwd)[^\w]*[=:"' ]+([^\s"'&,;]{6,})/gi, sev: 'HIGH', desc: 'Password field detected' },
+    { name: 'JWT Token', re: /eyJ[A-Za-z0-9_\-]+\.eyJ[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+/g, sev: 'HIGH', desc: 'JSON Web Token detected' },
+    { name: 'Credit Card Number', re: /\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13}|6(?:011|5[0-9]{2})[0-9]{12})\b/g, sev: 'HIGH', desc: 'Luhn-validated credit card', check: luhnValid },
+    { name: 'Email Address', re: /\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/g, sev: 'MEDIUM', desc: 'Email address detected' },
+    { name: 'IPv4 Address (Private)', re: /\b(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2[0-9]|3[0-1])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})\b/g, sev: 'LOW', desc: 'Private IP address' }
+  ];
+  const detections = [];
+  let sanitized = payload;
+  for (const r of rules) {
+    const matches = payload.match(r.re) || [];
+    for (const m of [...new Set(matches)]) {
+      if (r.check && !r.check(m)) continue;
+      const red = m.length <= 6 ? '***' : m.slice(0,3) + '*'.repeat(m.length - 6) + m.slice(-3);
+      detections.push({ data_type: r.name, redacted_value: red, severity: r.sev, description: r.desc });
+      sanitized = sanitized.split(m).join(`[REDACTED:${r.name.toUpperCase().replace(/ /g, '_')}]`);
+    }
+  }
+  let action = 'ALLOW', reason = 'No sensitive data detected.', triggered = [];
+  const host = (dest || '').toLowerCase().split(':')[0];
+  if (detections.length && demoAllowlist.some(d => host === d || host.endsWith('.' + d))) {
+    reason = `Destination '${dest}' is on the trusted allowlist.`;
+    triggered = ['Trusted Destination Allowlist'];
+  } else if (detections.length) {
+    for (const p of demoPolicies) {
+      if (!p.enabled) continue;
+      if (detections.some(d => p.severity_match.includes(d.severity))) {
+        triggered.push(p.name);
+        if (p.action === 'BLOCK') { action = 'BLOCK'; reason = p.description; }
+        else if (p.action === 'WARN' && action !== 'BLOCK') { action = 'WARN'; reason = p.description; }
+      }
+    }
+  }
+  return { action, reason, triggered_rules: triggered, sanitized_payload: sanitized, detections };
+}
+
+function initDemoData() {
+  if (allAlerts.length) return;
+  const samples = [
+    { source_app: 'SlackBot', destination: 'api.openai.com', payload: PRESETS.apikey.payload },
+    { source_app: 'PaymentModule', destination: 'payments.stripe.com', payload: PRESETS.creditcard.payload },
+    { source_app: 'EmailClient', destination: 'smtp.company.com', payload: 'Contact support@company-internal.com' },
+    { source_app: 'NewsReader', destination: 'feeds.bbc.com', payload: PRESETS.safe.payload }
+  ];
+  allAlerts = samples.map((s, idx) => {
+    const res = clientScan(s.payload, s.destination);
+    const sevOrder = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
+    const highest = sevOrder.find(sv => res.detections.some(d => d.severity === sv)) || 'NONE';
+    return {
+      id: samples.length - idx,
+      timestamp: new Date(Date.now() - idx * 45000).toISOString().replace('Z',''),
+      machine_name: 'ENG-LAPTOP-04',
+      sender_ip: '10.24.8.19',
+      source_app: s.source_app,
+      destination: s.destination,
+      action: res.action,
+      highest_severity: highest,
+      detections: res.detections,
+      payload_preview: s.payload.slice(0, 120),
+      triggered_rules: res.triggered_rules
+    };
+  });
+}
+
+function setMode(demo) {
+  isDemoMode = demo;
+  const badge = document.getElementById('modeBadge');
+  const text = document.getElementById('modeText');
+  if (demo) {
+    badge.classList.add('demo');
+    text.textContent = 'Demo Mode (Offline)';
+    initDemoData();
+  } else {
+    badge.classList.remove('demo');
+    text.textContent = 'Live Engine';
+  }
+}
+
+/* ── SCANNER ── */
 async function runScan() {
   const payload = document.getElementById('simPayload').value.trim();
   if (!payload) { showToast('⚠️ Please enter a payload to scan'); return; }
+  const source_app = document.getElementById('simSource').value || 'Unknown';
+  const destination = document.getElementById('simDest').value || 'Unknown';
 
   const btn = document.getElementById('scanBtn');
-  btn.disabled = true;
-  btn.textContent = '⏳ Scanning...';
+  btn.disabled = true; btn.textContent = '⏳ Scanning...';
 
   try {
-    const res = await fetch('/api/simulate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        payload,
-        source_app: document.getElementById('simSource').value || 'Unknown',
-        destination: document.getElementById('simDest').value || 'Unknown'
-      })
-    });
-    const data = await res.json();
+    let data;
+    if (!isDemoMode) {
+      const res = await fetch('/api/simulate', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payload, source_app, destination })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      data = await res.json();
+      await Promise.all([loadAlerts(), loadStats()]);
+    } else {
+      data = clientScan(payload, destination);
+      const sevOrder = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
+      const highest = sevOrder.find(sv => data.detections.some(d => d.severity === sv)) || 'NONE';
+      allAlerts.unshift({
+        id: (allAlerts[0]?.id || 0) + 1,
+        timestamp: new Date().toISOString().replace('Z',''),
+        machine_name: 'Demo-Browser', sender_ip: '127.0.0.1',
+        source_app, destination, action: data.action, highest_severity: highest,
+        detections: data.detections, payload_preview: payload.slice(0, 120), triggered_rules: data.triggered_rules
+      });
+      applyFilters();
+      renderDemoStats();
+    }
     renderResult(data);
-    loadAlerts();
-    loadStats();
-  } catch(e) {
-    showToast('❌ Error connecting to DLP engine');
+  } catch (e) {
+    setMode(true);
+    runScan();
   } finally {
-    btn.disabled = false;
-    btn.textContent = '🛡️ Scan Payload';
+    btn.disabled = false; btn.textContent = '🛡️ Scan & Evaluate Payload';
   }
 }
 
 function renderResult(data) {
   const box = document.getElementById('simResult');
   box.style.display = 'block';
-
-  const actionIcons = { BLOCK: '🚫', WARN: '⚠️', ALLOW: '✅' };
-  const detectionsHtml = data.detections.length === 0
+  const icons = { BLOCK: '🚫', WARN: '⚠️', ALLOW: '✅' };
+  const detHtml = !data.detections.length
     ? '<p style="color:var(--text-muted);font-size:12px;">No sensitive data detected.</p>'
     : data.detections.map(d => `
-        <div class="result-detection-item">
-          <div class="result-detection-header">
-            <span class="result-detection-name">${escHtml(d.data_type)}</span>
-            <span class="badge ${d.severity}">${d.severity}</span>
-          </div>
-          <div class="result-detection-value">${escHtml(d.redacted_value)}</div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">${escHtml(d.description)}</div>
-        </div>`).join('');
+      <div class="result-detection-item">
+        <div class="result-detection-header">
+          <span class="result-detection-name">${escHtml(d.data_type)}</span>
+          <span class="badge ${d.severity}">${d.severity}</span>
+        </div>
+        <div class="result-detection-value">${escHtml(d.redacted_value)}</div>
+      </div>`).join('');
+
+  const sanHtml = data.detections.length && data.sanitized_payload ? `
+    <div class="sanitized-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Sanitized Safe Output</span>
+        <button class="preset-btn" onclick="copySanitized()">📋 Copy Redacted</button>
+      </div>
+      <pre class="sanitized-pre" id="sanitizedText">${escHtml(data.sanitized_payload)}</pre>
+    </div>` : '';
 
   box.innerHTML = `
     <div class="result-box">
-      <div class="result-action ${data.action}">${actionIcons[data.action] || ''} ${data.action}</div>
+      <div class="result-action ${data.action}">${icons[data.action] || ''} ${data.action}</div>
       <div class="result-reason">${escHtml(data.reason)}</div>
-      <div class="result-detections">${detectionsHtml}</div>
+      <div class="result-detections">${detHtml}</div>
+      ${sanHtml}
     </div>`;
 }
 
-/* ─── ALERTS ─── */
+function copySanitized() {
+  const txt = document.getElementById('sanitizedText')?.textContent || '';
+  navigator.clipboard?.writeText(txt);
+  showToast('📋 Sanitized payload copied');
+}
+
+/* ── ALERTS & STATS ── */
 async function loadAlerts() {
   try {
-    const res = await fetch('/api/alerts');
-    const alerts = await res.json();
-    renderAlerts(alerts);
-  } catch(e) { /* silently skip */ }
+    const res = await fetch('/api/alerts?limit=200');
+    if (!res.ok) throw new Error();
+    allAlerts = await res.json();
+    setMode(false);
+    applyFilters();
+  } catch (e) {
+    setMode(true);
+    applyFilters();
+  }
+}
+
+function applyFilters() {
+  const q = (document.getElementById('filterQuery').value || '').toLowerCase();
+  const act = document.getElementById('filterAction').value;
+  const sev = document.getElementById('filterSeverity').value;
+  const filtered = allAlerts.filter(a => {
+    if (act && a.action !== act) return false;
+    if (sev && a.highest_severity !== sev) return false;
+    if (q) {
+      const hay = `${a.source_app} ${a.destination} ${a.payload_preview || ''} ${(a.detections||[]).map(d=>d.data_type).join(' ')}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  renderAlerts(filtered);
 }
 
 function renderAlerts(alerts) {
   const container = document.getElementById('alertList');
   if (!alerts.length) {
-    container.innerHTML = `<div class="empty-state">
-      <div class="empty-state-icon">🛡️</div>
-      <div class="empty-state-title">No alerts yet</div>
-      <div class="empty-state-sub">Use the simulator to test the DLP pipeline</div>
-    </div>`;
+    container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🛡️</div><div class="empty-state-title">No matching alerts</div></div>`;
     return;
   }
-
   container.innerHTML = alerts.map(a => {
-    const t = new Date(a.timestamp + 'Z');
-    const timeStr = t.toLocaleTimeString('en-GB', { hour12: false });
-    const detBadges = a.detections.slice(0,2).map(d =>
-      `<span class="badge ${d.severity}">${escHtml(d.data_type.split(' ')[0])}</span>`
-    ).join('');
-    const extra = a.detections.length > 2
-      ? `<span class="badge NONE">+${a.detections.length - 2}</span>` : '';
-
-    return `<div class="alert-row">
+    const t = new Date(a.timestamp + (a.timestamp.endsWith('Z') ? '' : 'Z'));
+    const timeStr = isNaN(t) ? '--:--:--' : t.toLocaleTimeString('en-GB', { hour12: false });
+    const detBadges = (a.detections || []).slice(0, 2).map(d => `<span class="badge ${d.severity}">${escHtml(d.data_type.split(' ')[0])}</span>`).join('');
+    const extra = (a.detections || []).length > 2 ? `<span class="badge NONE">+${a.detections.length - 2}</span>` : '';
+    return `<div class="alert-row" onclick="openDetail(${a.id})">
       <span class="alert-time">${timeStr}</span>
       <span class="alert-source">${escHtml(a.source_app)}</span>
       <span class="alert-dest">${escHtml(a.destination)}</span>
@@ -662,51 +784,177 @@ function renderAlerts(alerts) {
   }).join('');
 }
 
-/* ─── STATS ─── */
+function openDetail(id) {
+  const a = allAlerts.find(x => x.id === id);
+  if (!a) return;
+  const dets = (a.detections || []).map(d => `
+    <div class="result-detection-item">
+      <div class="result-detection-header">
+        <span class="result-detection-name">${escHtml(d.data_type)}</span>
+        <span class="badge ${d.severity}">${d.severity}</span>
+      </div>
+      <div class="result-detection-value">${escHtml(d.redacted_value)}</div>
+    </div>`).join('') || '<span style="color:var(--text-muted);font-size:12px;">None</span>';
+
+  document.getElementById('detailBody').innerHTML = `
+    <div class="kv-grid">
+      <div class="kv-k">Action</div><div class="kv-v"><span class="action-badge ${a.action}">${a.action}</span></div>
+      <div class="kv-k">Timestamp</div><div class="kv-v">${escHtml(a.timestamp)}</div>
+      <div class="kv-k">Machine</div><div class="kv-v">${escHtml(a.machine_name || 'Local')} (${escHtml(a.sender_ip || '127.0.0.1')})</div>
+      <div class="kv-k">Source App</div><div class="kv-v">${escHtml(a.source_app)}</div>
+      <div class="kv-k">Destination</div><div class="kv-v">${escHtml(a.destination)}</div>
+      <div class="kv-k">Rules</div><div class="kv-v">${escHtml((a.triggered_rules || []).join(', ') || 'None')}</div>
+    </div>
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;">Payload Preview</div>
+      <pre class="sanitized-pre" style="color:var(--text);background:var(--bg);padding:10px;border-radius:6px;border:1px solid var(--border);">${escHtml(a.payload_preview || '')}</pre>
+    </div>
+    <div>
+      <div style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;">Detections</div>
+      <div class="result-detections">${dets}</div>
+    </div>`;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('detailModal').classList.remove('open'); }
+
+function renderDemoStats() {
+  const counts = { total: allAlerts.length, blocked: 0, warned: 0, allowed: 0, sev: { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 } };
+  allAlerts.forEach(a => {
+    if (a.action === 'BLOCK') counts.blocked++;
+    else if (a.action === 'WARN') counts.warned++;
+    else counts.allowed++;
+    if (counts.sev[a.highest_severity] !== undefined) counts.sev[a.highest_severity]++;
+  });
+  updateStatsDOM({ total: counts.total, blocked: counts.blocked, warned: counts.warned, allowed: counts.allowed, by_severity: counts.sev });
+}
+
+function updateStatsDOM(s) {
+  document.getElementById('statTotal').textContent = s.total ?? 0;
+  document.getElementById('statBlocked').textContent = s.blocked ?? 0;
+  document.getElementById('statWarned').textContent = s.warned ?? 0;
+  document.getElementById('statAllowed').textContent = s.allowed ?? 0;
+  const sev = s.by_severity || {};
+  document.getElementById('sevCrit').textContent = sev.CRITICAL ?? 0;
+  document.getElementById('sevHigh').textContent = sev.HIGH ?? 0;
+  document.getElementById('sevMed').textContent  = sev.MEDIUM ?? 0;
+  document.getElementById('sevLow').textContent  = sev.LOW ?? 0;
+}
+
 async function loadStats() {
   try {
     const res = await fetch('/api/stats');
-    const s = await res.json();
-    document.getElementById('statTotal').textContent   = s.total   ?? 0;
-    document.getElementById('statBlocked').textContent = s.blocked ?? 0;
-    document.getElementById('statWarned').textContent  = s.warned  ?? 0;
-    document.getElementById('statAllowed').textContent = s.allowed ?? 0;
-
-    const sev = s.by_severity || {};
-    document.getElementById('sevCrit').textContent = sev['CRITICAL'] ?? 0;
-    document.getElementById('sevHigh').textContent = sev['HIGH']     ?? 0;
-    document.getElementById('sevMed').textContent  = sev['MEDIUM']   ?? 0;
-    document.getElementById('sevLow').textContent  = sev['LOW']      ?? 0;
-  } catch(e) { /* silently skip */ }
+    if (!res.ok) throw new Error();
+    updateStatsDOM(await res.json());
+  } catch (e) { renderDemoStats(); }
 }
 
-/* ─── CLEAR ─── */
 async function clearAlerts() {
   if (!confirm('Clear all alert history?')) return;
-  try {
-    await fetch('/api/clear', { method: 'POST' });
-    loadAlerts();
-    loadStats();
-    showToast('🗑 Alert history cleared');
-  } catch(e) { showToast('❌ Error clearing alerts'); }
+  if (isDemoMode) { allAlerts = []; applyFilters(); renderDemoStats(); showToast('🗑 Demo alerts cleared'); return; }
+  await fetch('/api/clear', { method: 'POST' });
+  await Promise.all([loadAlerts(), loadStats()]);
+  showToast('🗑 Alert history cleared');
 }
 
-/* ─── TOAST ─── */
+function exportAlerts(fmt) {
+  if (!isDemoMode) { window.open(`/api/export?format=${fmt}`, '_blank'); return; }
+  const content = fmt === 'json' ? JSON.stringify(allAlerts, null, 2)
+    : ['ID,Timestamp,Source,Destination,Action,Severity', ...allAlerts.map(a => `${a.id},"${a.timestamp}","${a.source_app}","${a.destination}",${a.action},${a.highest_severity}`)].join('\n');
+  const blob = new Blob([content], { type: fmt === 'json' ? 'application/json' : 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = `sentinelgate_alerts.${fmt}`; link.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ── POLICY & AGENTS ── */
+async function loadPolicy() {
+  let rules = demoPolicies, allowlist = demoAllowlist;
+  if (!isDemoMode) {
+    try {
+      const res = await fetch('/api/policy');
+      const data = await res.json();
+      rules = data.rules; allowlist = data.allowlist;
+    } catch (e) {}
+  }
+  document.getElementById('allowlistInput').value = allowlist.join('\n');
+  document.getElementById('policyRulesList').innerHTML = rules.map(r => `
+    <div class="rule-card">
+      <div>
+        <div class="rule-title">${escHtml(r.name)}</div>
+        <div class="rule-desc">${escHtml(r.description)}</div>
+      </div>
+      <div class="rule-controls">
+        <select class="filter-select" onchange="updateRule('${r.id}', null, this.value)">
+          <option value="BLOCK" ${r.action==='BLOCK'?'selected':''}>BLOCK</option>
+          <option value="WARN" ${r.action==='WARN'?'selected':''}>WARN</option>
+          <option value="ALLOW" ${r.action==='ALLOW'?'selected':''}>ALLOW</option>
+        </select>
+        <button class="btn ${r.enabled?'btn-primary':'btn-ghost'}" onclick="updateRule('${r.id}', ${!r.enabled}, null)">
+          ${r.enabled ? 'Enabled' : 'Disabled'}
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+async function updateRule(rule_id, enabled, action) {
+  if (isDemoMode) {
+    const r = demoPolicies.find(x => x.id === rule_id);
+    if (r) { if (enabled !== null) r.enabled = enabled; if (action) r.action = action; }
+    loadPolicy(); showToast('✅ Policy updated (Demo)'); return;
+  }
+  await fetch('/api/policy', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rule_id, ...(enabled !== null ? { enabled } : {}), ...(action ? { action } : {}) })
+  });
+  loadPolicy(); showToast('✅ Policy rule updated');
+}
+
+async function saveAllowlist() {
+  const list = document.getElementById('allowlistInput').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (isDemoMode) { demoAllowlist = list; showToast('✅ Allowlist saved (Demo)'); return; }
+  await fetch('/api/policy', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ allowlist: list })
+  });
+  showToast('✅ Allowlist updated');
+}
+
+async function loadAgents() {
+  let agents = demoAgents;
+  if (!isDemoMode) {
+    try { agents = await (await fetch('/api/agents')).json(); } catch (e) {}
+  }
+  const grid = document.getElementById('agentsGrid');
+  if (!agents.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="empty-state-icon">💻</div><div class="empty-state-title">No endpoint agents connected</div><div class="empty-state-sub">Start employee/sentinel_agent.py to stream telemetry here.</div></div>`;
+    return;
+  }
+  grid.innerHTML = agents.map(a => `
+    <div class="agent-card">
+      <div class="agent-top">
+        <span class="agent-name">💻 ${escHtml(a.machine_name)}</span>
+        <span class="badge ${a.online ? 'LOW' : 'CRITICAL'}">${a.online ? 'ONLINE' : 'OFFLINE'}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);">IP: ${escHtml(a.sender_ip || 'Unknown')}</div>
+      <div class="apps-chips">${(a.apps || []).slice(0, 8).map(app => `<span class="app-chip">${escHtml(app)}</span>`).join('') || '<span class="app-chip">No apps reported</span>'}</div>
+    </div>`).join('');
+}
+
 function showToast(msg) {
   const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 3000);
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
 }
 
 function escHtml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-/* ─── INIT & POLLING ─── */
 loadStats();
 loadAlerts();
-setInterval(() => { loadStats(); loadAlerts(); }, 5000);
+setInterval(() => { if (!isDemoMode) { loadStats(); loadAlerts(); } }, 5000);
 </script>
 </body>
 </html>

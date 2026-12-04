@@ -4,6 +4,7 @@ Intercepts all outgoing HTTP/HTTPS traffic, scans through DLP engine,
 and sends alerts to the central Admin Server.
 """
 
+import html
 import os
 import sys
 import json
@@ -240,13 +241,20 @@ class SentinelGateProxy:
 
             det_badges = ""
             for d in detections:
-                det_badges += f'<span style="background:rgba(255,77,109,.12);color:#ff4d6d;border:1px solid rgba(255,77,109,.3);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;margin:2px;">{d.data_type} ({d.severity})</span>\n'
+                det_badges += (
+                    '<span style="background:rgba(255,77,109,.12);color:#ff4d6d;'
+                    'border:1px solid rgba(255,77,109,.3);padding:4px 10px;'
+                    'border-radius:20px;font-size:11px;font-weight:700;margin:2px;">'
+                    f'{html.escape(str(d.data_type))} ({html.escape(str(d.severity))})</span>\n'
+                )
 
             accept = flow.request.headers.get("accept", "")
             if "text/html" in accept:
                 block_html = BLOCK_PAGE_HTML.format(
-                    destination=destination, source_app=source_app,
-                    reason=reason, detection_badges=det_badges,
+                    destination=html.escape(destination),
+                    source_app=html.escape(source_app),
+                    reason=html.escape(reason),
+                    detection_badges=det_badges,
                     timestamp=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                 )
                 flow.response = http.Response.make(403, block_html.encode(), {"Content-Type": "text/html"})

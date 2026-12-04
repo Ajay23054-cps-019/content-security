@@ -9,14 +9,25 @@ import json
 import socket
 import threading
 import requests
-from datetime import datetime
+from datetime import datetime, timezone
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+
 
 def _get_config():
+    cfg_path = os.path.join(SCRIPT_DIR, "agent_config.json")
     try:
-        with open("agent_config.json", "r") as f:
+        with open(cfg_path, "r", encoding="utf-8") as f:
             return json.load(f)
     except Exception:
-        return {"ADMIN_SERVER_URL": "", "AGENT_TOKEN": ""}
+        try:
+            import agent_config
+            return {
+                "ADMIN_SERVER_URL": getattr(agent_config, "ADMIN_SERVER_URL", ""),
+                "AGENT_TOKEN": getattr(agent_config, "AGENT_TOKEN", ""),
+            }
+        except Exception:
+            return {"ADMIN_SERVER_URL": "", "AGENT_TOKEN": ""}
 
 cfg = _get_config()
 ADMIN_SERVER_URL = cfg.get("ADMIN_SERVER_URL", "")
@@ -74,7 +85,7 @@ def send_alert(
     ]
 
     alert_payload = {
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).replace(tzinfo=None).isoformat(),
         "machine_name": _get_machine_name(),
         "sender_ip": sender_ip or "Unknown",
         "source_app": source_app or "Unknown",
